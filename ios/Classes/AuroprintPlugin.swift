@@ -7,6 +7,13 @@ import CryptoKit
 public class AuroprintPlugin: NSObject, FlutterPlugin {
     private static let keyTag = "com.firesatlab.auroprint.signing"
 
+    // DER prefix of a SubjectPublicKeyInfo for an uncompressed P-256 key:
+    // SEQUENCE { SEQUENCE { OID id-ecPublicKey, OID prime256v1 }, BIT STRING }
+    private static let p256SpkiHeader = Data([
+        0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01,
+        0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00
+    ])
+
     public static func register(with registrar: FlutterPluginRegistrar) {
         let channel = FlutterMethodChannel(
             name: "com.firesatlab.auroprint/channel",
@@ -24,6 +31,13 @@ public class AuroprintPlugin: NSObject, FlutterPlugin {
             isHardwareBackedAvailable(result: result)
         case "resetKey":
             resetKey(result: result)
+        case "requestIntegrityToken":
+            // Play Integrity is an Android-only service.
+            result(FlutterError(
+                code: "UNSUPPORTED",
+                message: "requestIntegrityToken is only available on Android",
+                details: nil
+            ))
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -212,7 +226,16 @@ public class AuroprintPlugin: NSObject, FlutterPlugin {
             throw error!.takeRetainedValue() as Error
         }
 
-        let data = publicKeyData as Data
+        // SecKeyCopyExternalRepresentation returns the bare X9.63 point
+        // (0x04 || X || Y). A "PUBLIC KEY" PEM block must hold a
+        // SubjectPublicKeyInfo structure, so prepend the fixed P-256 header.
+        let rawPoint = publicKeyData as Data
+        guard rawPoint.count == 65, rawPoint.first == 0x04 else {
+            throw NSError(domain: "Auroprint", code: -1, userInfo: [
+                NSLocalizedDescriptionKey: "Unexpected public key encoding"
+            ])
+        }
+        let data = AuroprintPlugin.p256SpkiHeader + rawPoint
         let base64 = data.base64EncodedString()
 
         // Format as PEM

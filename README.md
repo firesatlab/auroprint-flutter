@@ -6,7 +6,7 @@ Spoof-proof device fingerprint generation with hardware-backed cryptographic sig
 
 - **Hardware-backed signing**: Uses Android Keystore (TEE) and iOS Secure Enclave
 - **Key Attestation**: Certificate chain proving hardware backing (Android)
-- **Persistent device ID**: Survives app reinstalls (MediaDRM ID + Android ID / iOS Vendor ID)
+- **Persistent device ID**: Survives app reinstalls (MediaDRM ID + hardware properties / iOS Vendor ID)
 - **Anti-replay protection**: Timestamp and nonce in every request
 - **Play Integrity API**: Detect rooted/hooked devices (Android)
 
@@ -295,4 +295,4 @@ When all verifications pass, you have cryptographic proof that:
 ## Requirements
 
 - Android: API 24+ (minSdk 24)
-- iOS: 12.0+
+- iOS: 13.0+

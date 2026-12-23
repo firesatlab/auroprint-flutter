@@ -62,6 +62,9 @@ class Auroprint {
   ///
   /// Returns the integrity token string to send to your server.
   ///
+  /// On iOS this throws a `PlatformException` with code `UNSUPPORTED`;
+  /// guard the call with `Platform.isAndroid`.
+  ///
   /// Server verification: Use Google's playintegrity API to decode the token.
   /// See: https://developer.android.com/google/play/integrity/verdict
   ///

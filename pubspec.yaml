@@ -1,6 +1,6 @@
 name: auroprint
 description: Spoof-proof device fingerprint generation with hardware-backed signing and attestation
-version: 0.1.0
+version: 0.1.4
 homepage: https://github.com/firesatlab/auroprint-flutter
 
 environment:
